@@ -1,0 +1,141 @@
+{
+  "name": "worker1_modulo2_guerrero_karen.json",
+  "nodes": [
+    {
+      "parameters": {
+        "inputSource": "jsonExample",
+        "jsonExample": "{\n  \"request\": \"consulta del usuario\",\n  \"category\": \"VEHICULAR\"\n}"
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "e21cc50b-5411-41e6-b78a-9316d291a918",
+      "name": "When Executed by Another Workflow"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.request }}",
+        "options": {
+          "systemMessage": "Sos el Worker especialista en consultas vehiculares.\n\nTu única función es analizar y responder consultas relacionadas con vehículos, polarizados, PPF, detailing y servicios automotrices.\n\nRecibís:\n- request: consulta del usuario\n- category: categoría asignada por el Manager\n\nAnalizá la consulta y generá una respuesta clara y útil.\n\nNo proceses consultas de arquitectura ni temas ajenos al ámbito vehicular."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        224,
+        0
+      ],
+      "id": "a4d7a47f-5d68-4a06-8099-6f5fb16d3a06",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": "llama-3.3-70b-versatile",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        96,
+        208
+      ],
+      "id": "8b6aefbb-62db-4086-979c-13c728a06665",
+      "name": "Groq Chat Model",
+      "credentials": {
+        "groqApi": {
+          "id": "B5J4qo4iRtQ2PY5O",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "3278ea0c-9669-4fb1-9141-36b2896c44df",
+              "name": "=Status",
+              "value": "={{ $json.output ? \"success\" : \"error\" }}",
+              "type": "string"
+            },
+            {
+              "id": "56cac1f2-7a48-4348-a961-b53dd163eb35",
+              "name": "=Worker",
+              "value": "WORKER_VEHICULAR",
+              "type": "string"
+            },
+            {
+              "id": "572a4ed8-bf3b-49b9-8bb5-10ec484e41c0",
+              "name": "=Data",
+              "value": "={{ $json.output",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        592,
+        0
+      ],
+      "id": "50c47e58-7c6d-48ba-bdf0-d8d515cbef37",
+      "name": "Edit Fields"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "c656da4f-eacb-4790-9557-3a1abd504cec",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "1ec2730ca4a369c8b2be1f65d4dd0d0c283b67a80542a28c5526512fcf20a19e"
+  },
+  "nodeGroups": [],
+  "id": "ndbdHbwHqt4GsM6i",
+  "tags": []
+}

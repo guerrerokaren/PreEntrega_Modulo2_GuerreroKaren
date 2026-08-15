@@ -1,0 +1,844 @@
+{
+  "name": "manager_modulo2_guerrero_karen",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "filters": {}
+      },
+      "id": "aac0137a-be47-4b6a-9d29-9b709680af3d",
+      "name": "Gmail Trigger",
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        192
+      ],
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "7rXDyasxZYB3tPgG",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "18c724bc-aa89-4a04-bc9f-ce4c80f2f6bd",
+              "name": "sender",
+              "value": "={{ $json.From }}",
+              "type": "string"
+            },
+            {
+              "id": "9bae3301-29bb-4e17-bc2f-6d4c1b4a9c23",
+              "name": "subject",
+              "value": "={{ $json.Subject }}",
+              "type": "string"
+            },
+            {
+              "id": "bdf37cfc-d3ca-48e5-ab96-748ef7c4a572",
+              "name": "message",
+              "value": "={{ $json.snippet }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "054575c7-2d21-403d-8172-cc43a1abbcb7",
+      "name": "Preparar datos para Manager",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        224,
+        192
+      ]
+    },
+    {
+      "parameters": {
+        "model": "llama-3.3-70b-versatile",
+        "options": {}
+      },
+      "id": "8cac4518-4cb1-4b02-ad47-a18cb4fc813f",
+      "name": "Groq Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        528,
+        416
+      ],
+      "credentials": {
+        "groqApi": {
+          "id": "B5J4qo4iRtQ2PY5O",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "24326917-edb7-4abb-b060-b4827d912684",
+                    "leftValue": "={{ $json.output }}",
+                    "rightValue": "VEHICULAR",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "61e29466-9a9b-4901-adac-98a0c3dc39a1",
+                    "leftValue": "={{ $json.output }}",
+                    "rightValue": "RECURSOS_HUMANOS",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "7f8783f4-e655-4248-b940-81aaddee7df3",
+                    "leftValue": "={{ $json.output }}",
+                    "rightValue": "OTRA",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "95a1c747-4d6a-4f89-9a27-9274269771d0",
+      "name": "Enrutar según categoría",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        800,
+        176
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "910ca23f-bba0-44dc-a7f8-524540aa2159",
+              "name": "Request",
+              "value": "={{ $('Preparar datos para Manager').item.json.message }}",
+              "type": "string"
+            },
+            {
+              "id": "c0451441-8b2c-4af3-9d18-d077764a85a1",
+              "name": "Category",
+              "value": "VEHICULAR",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "ab2f7813-c0ce-4638-9e79-cdbddcd8fe1b",
+      "name": "Contrato Worker Vehicular",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1024,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "d3660162-c2c6-400a-86c8-b4cf67a9edcc",
+              "name": "Request",
+              "value": "={{ $('Preparar datos para Manager').item.json.message }}",
+              "type": "string"
+            },
+            {
+              "id": "c8237023-9eab-4d4f-a834-bec439f6930c",
+              "name": "Category",
+              "value": "RECURSOS_HUMANOS",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "396bd93a-c5d3-4f92-923b-7537185cc5d3",
+      "name": "Contrato Worker RRHH",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1024,
+        192
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "8b3758be-ccd0-443d-8d3b-efa7c72e2c05",
+              "name": "Respuesta",
+              "value": "Tu consulta no corresponde a las categorías disponibles actualmente. Será derivada para su revisión.",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "f9bc6bf2-56fc-4842-96a9-71b2a0c7e025",
+      "name": "Fallback - Consulta no clasificada",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1024,
+        384
+      ]
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "ndbdHbwHqt4GsM6i",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/ndbdHbwHqt4GsM6i",
+          "cachedResultName": "worker1_modulo2_guerrero_karen.json"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "request": "={{$json.Request}}",
+            "category": "VEHICULAR"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "request",
+              "displayName": "request",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "category",
+              "displayName": "category",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.3,
+      "position": [
+        1248,
+        64
+      ],
+      "id": "771ecb38-439d-4478-977c-6f9ced1d87e5",
+      "name": "Call 'Worker 1 - VEHICULAR",
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "sendTo": "info@hyperion.com.ar",
+        "subject": "=LOG | {{$json.Worker}} | {{$json.Status}}",
+        "emailType": "text",
+        "message": "=REGISTRO DE EJECUCIÓN  Worker ejecutado: {{$json.Worker}} Categoría: {{$json.Category}} Parámetros enviados: {{$json.Request}} Estado: {{$json.Status}} Respuesta recibida: {{$json.Data}}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1744,
+        224
+      ],
+      "id": "28fff004-32fc-463e-98b7-d142fb5586c4",
+      "name": "Send a message",
+      "webhookId": "7cab29e1-9405-434a-9521-f019cb3db3a4",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "7rXDyasxZYB3tPgG",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "info@hyperion.com.ar",
+        "subject": "=LOG | {{$json.Worker}} | {{$json.Status}}",
+        "message": "=REGISTRO DE EJECUCIÓN  Worker ejecutado: {{$json.Worker}} Categoría: {{$json.Category}} Parámetros enviados: {{$json.Request}} Estado: {{$json.Status}} Respuesta recibida: {{$json.Data}}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1744,
+        -128
+      ],
+      "id": "c036e08f-86a4-4d03-80ab-ddc10d21253d",
+      "name": "Send a message1",
+      "webhookId": "df01fc85-314c-45af-a0b3-38ab55bd9bc1",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "7rXDyasxZYB3tPgG",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "info@hyperion.com.ar",
+        "subject": "=LOG | {{$json.Worker}} | {{$json.Status}}",
+        "message": "=REGISTRO DE EJECUCIÓN  Worker ejecutado: {{$json.Worker}} Categoría: {{$json.Category}} Parámetros enviados: {{$json.Request}} Estado: {{$json.Status}} Respuesta recibida: {{$json.Data}}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1616,
+        48
+      ],
+      "id": "5c2ff4fb-4dbc-4c0f-9ab6-b32b9dd4c997",
+      "name": "Send a message2",
+      "webhookId": "cd362b56-79a8-4caf-9888-bf140b083dab",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "7rXDyasxZYB3tPgG",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "info@hyperion.com.ar",
+        "subject": "=LOG | {{$json.Worker}} | {{$json.Status}}",
+        "message": "=REGISTRO DE EJECUCIÓN  Worker ejecutado: {{$json.Worker}} Categoría: {{$json.Category}} Parámetros enviados: {{$json.Request}} Estado: {{$json.Status}} Respuesta recibida: {{$json.Data}}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1632,
+        400
+      ],
+      "id": "96ea16e8-f1bb-4057-a42a-8fc8880a6d08",
+      "name": "Send a message3",
+      "webhookId": "57480e07-2a79-4ff1-bd29-8502cbff0660",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "7rXDyasxZYB3tPgG",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "gPjYlJbs2kzNOPdc",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/gPjYlJbs2kzNOPdc",
+          "cachedResultName": "worker1_modulo2_guerrero_karen.json"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "request": "={{$json.Request}}",
+            "category": "RECURSOS_HUMANOS"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "request",
+              "displayName": "request",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "category",
+              "displayName": "category",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.3,
+      "position": [
+        1248,
+        192
+      ],
+      "id": "9bcd671e-e3b0-4cc8-aacb-cafbb72bd0f6",
+      "name": "Call 'Worker 2 - RRHH",
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "3de9b196-7881-407f-a34d-72983f0cb1ca",
+              "name": "Worker",
+              "value": "WORKER_VEHICULAR",
+              "type": "string"
+            },
+            {
+              "id": "385930db-e88c-4e0b-877b-eecad41816ef",
+              "name": "Request",
+              "value": "={{ $('Contrato Worker Vehicular').item.json.Request }}",
+              "type": "string"
+            },
+            {
+              "id": "7f694cf1-74a1-4707-b15f-45f867c39197",
+              "name": "Category",
+              "value": "={{ $('Contrato Worker Vehicular').item.json.Category }}",
+              "type": "string"
+            },
+            {
+              "id": "00c3e76a-bd6e-4b88-ab82-132d72c1835e",
+              "name": "Status",
+              "value": "={{ $json.Status }}",
+              "type": "string"
+            },
+            {
+              "id": "2bcec835-3a19-432d-8f58-f062cc0d00c8",
+              "name": "Data",
+              "value": "={{ $json.Data }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1520,
+        -128
+      ],
+      "id": "9f5d0e16-1cc1-42e9-88e5-3b9f902a82d0",
+      "name": "Preparar Exito 1"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "db6f675b-1d1c-4b21-9afc-a84665b39b29",
+              "name": "Worker",
+              "value": "WORKER_RECURSOS_HUMANOS",
+              "type": "string"
+            },
+            {
+              "id": "b8f43814-ea05-4e9e-9a94-9cdc7af49145",
+              "name": "=Request",
+              "value": "={{ $json.Request }}",
+              "type": "string"
+            },
+            {
+              "id": "8025a84e-5241-407a-aa1f-a8844b1e6e0e",
+              "name": "=Category",
+              "value": "={{ $('Contrato Worker RRHH').item.json.Category }}",
+              "type": "string"
+            },
+            {
+              "id": "42698d51-c2fe-4e77-b54a-ecb7d09846ea",
+              "name": "=Json",
+              "value": "={{ $json.Status }}",
+              "type": "string"
+            },
+            {
+              "id": "340bcaa4-faa3-4a00-80be-7988ba8c41a8",
+              "name": "Data",
+              "value": "={{ $json.Data }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1520,
+        224
+      ],
+      "id": "0736cde9-afc0-426b-b44f-6850bc2f055d",
+      "name": "Preparar Exito 2"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "1dd8466d-31aa-4df7-bd24-9f8b40492f9b",
+              "name": "Worker",
+              "value": "WORKER_VEHICULAR",
+              "type": "string"
+            },
+            {
+              "id": "35f5fc2c-b346-4d2a-8da0-50477159478b",
+              "name": "Request",
+              "value": "={{ $('Contrato Worker Vehicular').item.json.Request }}",
+              "type": "string"
+            },
+            {
+              "id": "17146c8c-d580-4457-9bc6-15ab47388d1f",
+              "name": "Category",
+              "value": "={{ $('Contrato Worker Vehicular').item.json.Category }}",
+              "type": "string"
+            },
+            {
+              "id": "e06fbfe8-f97e-40b2-aeb4-91ad428096ff",
+              "name": "Status",
+              "value": "Error",
+              "type": "string"
+            },
+            {
+              "id": "45fd0cd4-de78-4592-ae38-5c294254e6cf",
+              "name": "Data",
+              "value": "={{ $json.error?.message || \"Error al ejecutar el Worker Vehicular.\" }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1440,
+        48
+      ],
+      "id": "758b6e13-057d-47c1-a9dd-248d485b7822",
+      "name": "Preparar Error 1"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "2c84c000-c531-4f71-ae7d-b5c6464cb693",
+              "name": "Worker",
+              "value": "WORKER_RECURSOS_HUMANOS",
+              "type": "string"
+            },
+            {
+              "id": "448085e5-76aa-43ed-961c-f67eeb3dfe85",
+              "name": "Request",
+              "value": "={{ $('Contrato Worker RRHH').item.json.Request }}",
+              "type": "string"
+            },
+            {
+              "id": "0eb5e0f6-e080-4616-b4b9-2dda8e044978",
+              "name": "Category",
+              "value": "={{ $('Contrato Worker RRHH').item.json.Category }}",
+              "type": "string"
+            },
+            {
+              "id": "e989a213-340f-4243-8b26-d2394ae1e9b1",
+              "name": "Status",
+              "value": "Error",
+              "type": "string"
+            },
+            {
+              "id": "6d9eccbd-0ca2-46f7-92b7-397404713879",
+              "name": "Data",
+              "value": "={{ $json.error?.message || \"Error al ejecutar el Worker RRHH.\" }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1440,
+        400
+      ],
+      "id": "714a452e-16cd-4c63-9702-f6091276a1f0",
+      "name": "Preparar Error 2"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.message }}",
+        "options": {
+          "systemMessage": "Sos el Manager de un sistema multi-agente encargado de clasificar consultas recibidas por correo electrónico.\n\nTu única función es analizar la consulta recibida y clasificarla dentro de una de las siguientes categorías:\n\nVEHICULAR\nRECURSOS_HUMANOS\nOTRA\n\nClasificá como VEHICULAR únicamente las consultas relacionadas con procesos, procedimientos, tareas o información del sector vehicular de la empresa.\n\nClasificá como RECURSOS_HUMANOS únicamente las consultas relacionadas con procesos, procedimientos o información del sector de Recursos Humanos.\n\nClasificá como OTRA cualquier consulta que no pueda clasificarse claramente dentro de VEHICULAR o RECURSOS_HUMANOS, o cuando exista duda.\n\nNo respondas la consulta del usuario.\nNo expliques tu razonamiento.\nNo agregues texto adicional.\n\nRespondé únicamente con una de estas tres palabras:\n\nVEHICULAR\nRECURSOS_HUMANOS\nOTRA"
+        }
+      },
+      "id": "8359e7c6-a8bc-42a7-a148-3c52e32c9425",
+      "name": "Manager",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        448,
+        192
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Gmail Trigger": {
+      "main": [
+        [
+          {
+            "node": "Preparar datos para Manager",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar datos para Manager": {
+      "main": [
+        [
+          {
+            "node": "Manager",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Manager",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enrutar según categoría": {
+      "main": [
+        [
+          {
+            "node": "Contrato Worker Vehicular",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Contrato Worker RRHH",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Fallback - Consulta no clasificada",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Contrato Worker Vehicular": {
+      "main": [
+        [
+          {
+            "node": "Call 'Worker 1 - VEHICULAR",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Contrato Worker RRHH": {
+      "main": [
+        [
+          {
+            "node": "Call 'Worker 2 - RRHH",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call 'Worker 1 - VEHICULAR": {
+      "main": [
+        [
+          {
+            "node": "Preparar Exito 1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Preparar Error 1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call 'Worker 2 - RRHH": {
+      "main": [
+        [
+          {
+            "node": "Preparar Exito 2",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Preparar Error 2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar Exito 1": {
+      "main": [
+        [
+          {
+            "node": "Send a message1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar Exito 2": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar Error 1": {
+      "main": [
+        [
+          {
+            "node": "Send a message2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar Error 2": {
+      "main": [
+        [
+          {
+            "node": "Send a message3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Manager": {
+      "main": [
+        [
+          {
+            "node": "Enrutar según categoría",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "7b40e830-3e71-4642-bbd0-56b1bfc9f8f0",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "1ec2730ca4a369c8b2be1f65d4dd0d0c283b67a80542a28c5526512fcf20a19e"
+  },
+  "nodeGroups": [],
+  "id": "msxFD3dviN5CyjkX",
+  "tags": []
+}

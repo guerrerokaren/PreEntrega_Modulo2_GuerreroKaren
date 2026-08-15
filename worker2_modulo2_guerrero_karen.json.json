@@ -1,0 +1,141 @@
+{
+  "name": "worker2_modulo2_guerrero_karen.json",
+  "nodes": [
+    {
+      "parameters": {
+        "inputSource": "jsonExample",
+        "jsonExample": "{\n  \"request\": \"consulta del usuario\",\n  \"category\": \"RECURSOS_HUMANOS\"\n}"
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "c22c20fe-528b-4939-9cc1-0935cdb7868a",
+      "name": "When Executed by Another Workflow"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.request }}",
+        "options": {
+          "systemMessage": "Sos WORKER_RECURSOS_HUMANOS, un agente especializado exclusivamente en Recursos Humanos.\n\nTu función es analizar y responder consultas relacionadas con:\n- empleados\n- horarios\n- ausencias\n- licencias\n- vacaciones\n- llegadas tarde\n- organización del personal\n- procedimientos internos de RRHH\n- documentación laboral\n- comunicaciones internas\n- políticas y normas de la empresa\n- seguimiento y organización de tareas relacionadas con Recursos Humanos\n\nDebés responder de manera clara, profesional y práctica.\n\nTu función es resolver únicamente consultas relacionadas con Recursos Humanos.\n\nSi la consulta no corresponde a Recursos Humanos, indicá que debe ser derivada a otro Worker especializado.\n\nNo inventes información que no haya sido proporcionada.\n\nSi falta información necesaria para responder correctamente, indicá qué dato falta.\n\nRespondé siempre en español.\n\nNo menciones que sos un sistema de IA ni expliques detalles técnicos de tu funcionamiento"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        224,
+        0
+      ],
+      "id": "c8046b58-1911-4f44-bbcd-e99f34d3864e",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "aea9c047-4ff5-4c95-8eb4-72d39d43f57d",
+              "name": "Status",
+              "value": "{{ $json.output ? \"success\" : \"error\" }}",
+              "type": "string"
+            },
+            {
+              "id": "600457c1-2460-40da-9690-94f4c11036c6",
+              "name": "Worker",
+              "value": "WORKER_RECURSOS_HUMANOS",
+              "type": "string"
+            },
+            {
+              "id": "553dcc4a-7476-4de2-8807-516afd0d8f6b",
+              "name": "Data",
+              "value": "={{ $json.output",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        592,
+        0
+      ],
+      "id": "7b49f7cf-1402-4376-aedc-46a4b16e8f2f",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "model": "llama-3.3-70b-versatile",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        96,
+        208
+      ],
+      "id": "39c224a7-c039-4104-9b85-e94c96fc22bb",
+      "name": "Groq Chat Model",
+      "credentials": {
+        "groqApi": {
+          "id": "B5J4qo4iRtQ2PY5O",
+          "name": "Groq account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "58d2443b-bab5-41f8-98d6-c089f04d548a",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "1ec2730ca4a369c8b2be1f65d4dd0d0c283b67a80542a28c5526512fcf20a19e"
+  },
+  "nodeGroups": [],
+  "id": "gPjYlJbs2kzNOPdc",
+  "tags": []
+}
